@@ -18,3 +18,17 @@ export const ACCOUNT_TYPES = ["cash", "bank", "card", "savings", "investment"] a
 export const TRANSACTION_TYPES = ["income", "expense", "transfer"] as const;
 export const RECURRING_FREQUENCIES = ["weekly", "monthly", "yearly"] as const;
 export const DEBT_DIRECTIONS = ["owe", "owed"] as const;
+
+export const ACCOUNT_TYPE_LABELS: Record<(typeof ACCOUNT_TYPES)[number], string> = {
+  cash: "Efectivo",
+  bank: "Banco",
+  card: "Tarjeta",
+  savings: "Ahorros",
+  investment: "Inversiones",
+};
+
+export const TRANSACTION_TYPE_LABELS: Record<(typeof TRANSACTION_TYPES)[number], string> = {
+  expense: "Egreso",
+  income: "Ingreso",
+  transfer: "Transferencia",
+};

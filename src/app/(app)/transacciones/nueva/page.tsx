@@ -1,9 +1,13 @@
-import { Plus } from "lucide-react";
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/glass/coming-soon";
+import { TransactionForm } from "@/components/features/transactions/transaction-form";
 
 export const metadata: Metadata = { title: "Nueva transacción" };
 
-export default function Page() {
-  return <ComingSoon title="Nueva transacción" description="Aquí podrás agregar una transacción rápida." phase="Fase 3" icon={Plus} />;
+export default function NewTransactionPage() {
+  return (
+    <div className="space-y-6">
+      <h1 className="text-3xl font-bold tracking-tight">Nueva transacción</h1>
+      <TransactionForm />
+    </div>
+  );
 }

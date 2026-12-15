@@ -300,3 +300,72 @@ export function useDebtPayments(debtId: string | null) {
     },
   });
 }
+
+// ---------- Planificador y reportes ------------------------------------
+export interface SeriesPoint {
+  bucket: string; // yyyy-MM-dd (inicio del día/semana/mes)
+  income: number;
+  expense: number;
+}
+
+export function usePeriodSeries(from: string, to: string, bucket: "day" | "week" | "month", excludeRecurring = false) {
+  return useQuery({
+    queryKey: [...queryKeys.transactions, "series", from, to, bucket, excludeRecurring],
+    queryFn: async (): Promise<SeriesPoint[]> => {
+      const { data, error } = await createClient().rpc("period_series", {
+        p_from: from,
+        p_to: to,
+        p_bucket: bucket,
+        p_exclude_recurring: excludeRecurring,
+      });
+      if (error) throw error;
+      return ((data ?? []) as SeriesPoint[]).map((r) => ({ bucket: r.bucket, income: Number(r.income), expense: Number(r.expense) }));
+    },
+  });
+}
+
+function normalizeTx(t: Transaction): Transaction {
+  return {
+    ...t,
+    amount: Number(t.amount),
+    to_amount: t.to_amount === null ? null : Number(t.to_amount),
+    amount_base: Number(t.amount_base),
+  };
+}
+
+/** Transacciones reales de un rango (p. ej. un mes del calendario). Máx. 1000 filas (límite de PostgREST). */
+export function useTransactionsRange(from: string, to: string) {
+  return useQuery({
+    queryKey: [...queryKeys.transactions, "range", from, to],
+    queryFn: async (): Promise<Transaction[]> => {
+      const { data, error } = await createClient()
+        .from("transactions")
+        .select("*")
+        .gte("occurred_on", from)
+        .lte("occurred_on", to)
+        .order("occurred_on")
+        .order("created_at")
+        .limit(1000);
+      if (error) throw error;
+      return ((data ?? []) as Transaction[]).map(normalizeTx);
+    },
+  });
+}
+
+export function useTopExpenses(from: string, to: string, limit = 5) {
+  return useQuery({
+    queryKey: [...queryKeys.transactions, "top-expenses", from, to, limit],
+    queryFn: async (): Promise<Transaction[]> => {
+      const { data, error } = await createClient()
+        .from("transactions")
+        .select("*")
+        .eq("type", "expense")
+        .gte("occurred_on", from)
+        .lte("occurred_on", to)
+        .order("amount_base", { ascending: false })
+        .limit(limit);
+      if (error) throw error;
+      return ((data ?? []) as Transaction[]).map(normalizeTx);
+    },
+  });
+}

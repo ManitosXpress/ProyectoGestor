@@ -13,6 +13,7 @@ export interface Profile {
   secondary_currency: string | null;
   locale: string;
   theme: string;
+  week_starts_on?: number;
 }
 
 export interface Account {

@@ -88,13 +88,23 @@ export function BalanceTrend({ points, currency, hasData }: { points: MonthPoint
   );
 }
 
-export function IncomeExpenseBars({ points, currency, hasData }: { points: MonthPoint[]; currency: string; hasData: boolean }) {
+export function IncomeExpenseBars({
+  points,
+  currency,
+  hasData,
+  subtitle = "Últimos 6 meses",
+}: {
+  points: MonthPoint[];
+  currency: string;
+  hasData: boolean;
+  subtitle?: string;
+}) {
   return (
-    <ChartCard title="Ingresos vs egresos" subtitle="Últimos 6 meses">
+    <ChartCard title="Ingresos vs egresos" subtitle={subtitle}>
       {!hasData ? (
         <ChartEmpty message="Aún no hay ingresos ni egresos para comparar." />
       ) : (
-        <div className="h-64" role="img" aria-label="Gráfico de barras: ingresos contra egresos de los últimos 6 meses">
+        <div className="h-64" role="img" aria-label="Gráfico de barras: ingresos contra egresos del período">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={4}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />

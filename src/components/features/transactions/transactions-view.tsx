@@ -1,11 +1,12 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Pencil, Plus, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Pencil, Plus, Search, SlidersHorizontal, Trash2, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { deleteTransactionAction } from "@/app/(app)/transacciones/actions";
+import { ExportExcelButton } from "@/components/features/export/export-excel-button";
 import { ReceiptLink } from "@/components/features/transactions/receipt-link";
 import { Reveal } from "@/components/glass/reveal";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -98,9 +99,27 @@ export function TransactionsView() {
           <h1 className="text-3xl font-bold tracking-tight">Transacciones</h1>
           <p className="text-muted-foreground">Ingresos, egresos y transferencias entre tus cuentas.</p>
         </div>
-        <Link href="/transacciones/nueva" className={buttonVariants()}>
-          <Plus className="h-4 w-4" aria-hidden /> Nueva
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <ExportExcelButton
+            label="Exportar"
+            params={{
+              from: filters.from,
+              to: filters.to,
+              type: filters.type,
+              accountId: filters.accountId,
+              categoryId: filters.categoryId,
+              q: filters.search,
+              min: filters.minAmount,
+              max: filters.maxAmount,
+            }}
+          />
+          <Link href="/transacciones/importar" className={buttonVariants({ variant: "outline" })}>
+            <Upload className="h-4 w-4" aria-hidden /> Importar
+          </Link>
+          <Link href="/transacciones/nueva" className={buttonVariants()}>
+            <Plus className="h-4 w-4" aria-hidden /> Nueva
+          </Link>
+        </div>
       </Reveal>
 
       <section className="glass space-y-4 p-4" aria-label="Búsqueda y filtros">

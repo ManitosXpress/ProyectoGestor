@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { ChartCard } from "@/components/features/dashboard/chart-parts";
 import { SpendingDonut, type DonutSlice } from "@/components/features/dashboard/spending-donut";
 import { IncomeExpenseBars } from "@/components/features/dashboard/trend-charts";
+import { ExportExcelButton } from "@/components/features/export/export-excel-button";
 import { TransactionRow } from "@/components/features/transactions/transactions-view";
 import { Reveal } from "@/components/glass/reveal";
 import { Field, Input } from "@/components/ui/input";
@@ -112,6 +113,7 @@ export function ReportsView() {
           <h1 className="text-3xl font-bold tracking-tight">Reportes</h1>
           <p className="text-muted-foreground">Analiza tus ingresos y egresos y compáralos con el período anterior.</p>
         </div>
+        <ExportExcelButton params={{ from: iso(range.from), to: iso(range.to) }} label="Exportar período a Excel" />
       </Reveal>
 
       <section className="glass space-y-4 p-4" aria-label="Selección de período">

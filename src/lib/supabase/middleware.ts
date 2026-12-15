@@ -41,6 +41,8 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   };
 
   if (!user && !matches(path, PUBLIC_PATHS)) {
+    // Las APIs responden 401 (los fetch del cliente no deben seguir una redirección al HTML de login).
+    if (path.startsWith("/api/")) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
     const next = path === "/" ? "" : `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return redirectTo("/login", next);
   }

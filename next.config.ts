@@ -6,6 +6,8 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Librerías con binarios/Node APIs: no se empaquetan, se cargan en runtime (export a Excel).
+  serverExternalPackages: ["exceljs", "sharp"],
   poweredByHeader: false,
   images: {
     remotePatterns: supabaseHost
@@ -13,6 +15,8 @@ const nextConfig: NextConfig = {
       : [],
   },
   experimental: {
+    // Importación: lotes de hasta 3.000 filas viajan como JSON a las server actions.
+    serverActions: { bodySizeLimit: "2mb" },
     optimizePackageImports: ["lucide-react", "recharts", "date-fns", "framer-motion"],
   },
   async headers() {

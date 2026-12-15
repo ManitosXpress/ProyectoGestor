@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 40% 97%;
+    --foreground: 224 40% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 40% 10%;
+    --primary: 252 83% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 30% 92%;
+    --secondary-foreground: 224 40% 16%;
+    --muted: 220 25% 92%;
+    --muted-foreground: 222 20% 36%;
+    --accent: 188 85% 36%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 224 30% 80%;
+    --input: 224 30% 80%;
+    --ring: 252 83% 52%;
+    --radius: 1.25rem;
+    --income: 152 70% 28%;
+    --expense: 4 76% 46%;
+    --neutral: 238 70% 52%;
+  }
+
+  .dark {
+    --background: 230 40% 7%;
+    --foreground: 220 30% 96%;
+    --card: 230 35% 12%;
+    --card-foreground: 220 30% 96%;
+    --primary: 255 90% 72%;
+    --primary-foreground: 230 40% 8%;
+    --secondary: 230 25% 18%;
+    --secondary-foreground: 220 30% 96%;
+    --muted: 230 25% 16%;
+    --muted-foreground: 220 20% 72%;
+    --accent: 178 70% 50%;
+    --accent-foreground: 230 40% 8%;
+    --destructive: 4 90% 66%;
+    --destructive-foreground: 230 40% 8%;
+    --border: 230 20% 28%;
+    --input: 230 20% 28%;
+    --ring: 255 90% 72%;
+    --income: 152 65% 52%;
+    --expense: 6 90% 68%;
+    --neutral: 238 90% 76%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+@layer components {
+  /* Tarjeta glassmorphism reutilizable */
+  .glass {
+    @apply rounded-3xl border border-white/20 bg-white/60 shadow-glass backdrop-blur-glass dark:border-white/10 dark:bg-white/[0.06];
+  }
+  .glass-strong {
+    @apply rounded-3xl border border-white/30 bg-white/80 shadow-glass-lg backdrop-blur-glass dark:border-white/15 dark:bg-white/10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

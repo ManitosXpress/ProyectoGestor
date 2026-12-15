@@ -2,7 +2,20 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
-import type { Account, Category, ExchangeRate, Profile, Transaction, TransactionType } from "@/types/db";
+import type {
+  Account,
+  Budget,
+  Category,
+  Debt,
+  DebtPayment,
+  ExchangeRate,
+  Goal,
+  GoalContribution,
+  Profile,
+  RecurringPayment,
+  Transaction,
+  TransactionType,
+} from "@/types/db";
 
 export const PAGE_SIZE = 20;
 
@@ -188,6 +201,102 @@ export function useRecentTransactions(limit = 6) {
         to_amount: t.to_amount === null ? null : Number(t.to_amount),
         amount_base: Number(t.amount_base),
       }));
+    },
+  });
+}
+
+// ---------- Presupuestos, metas, recurrentes, deudas -------------------
+const num = (v: unknown) => Number(v);
+
+export const planKeys = {
+  budgets: ["budgets"] as const,
+  goals: ["goals"] as const,
+  goalContributions: ["goal-contributions"] as const,
+  recurring: ["recurring"] as const,
+  debts: ["debts"] as const,
+  debtPayments: ["debt-payments"] as const,
+};
+
+export function useBudgets(month: string) {
+  return useQuery({
+    queryKey: [...planKeys.budgets, month],
+    queryFn: async (): Promise<Budget[]> => {
+      const { data, error } = await createClient().from("budgets").select("*").eq("month", month);
+      if (error) throw error;
+      return ((data ?? []) as Budget[]).map((b) => ({ ...b, amount: num(b.amount) }));
+    },
+  });
+}
+
+export function useGoals() {
+  return useQuery({
+    queryKey: planKeys.goals,
+    queryFn: async (): Promise<Goal[]> => {
+      const { data, error } = await createClient().from("goals").select("*").order("created_at");
+      if (error) throw error;
+      return ((data ?? []) as Goal[]).map((g) => ({ ...g, target_amount: num(g.target_amount), current_amount: num(g.current_amount) }));
+    },
+  });
+}
+
+export function useGoalContributions(goalId: string | null) {
+  return useQuery({
+    queryKey: [...planKeys.goalContributions, goalId],
+    enabled: goalId !== null,
+    queryFn: async (): Promise<GoalContribution[]> => {
+      const { data, error } = await createClient()
+        .from("goal_contributions")
+        .select("*")
+        .eq("goal_id", goalId ?? "")
+        .order("contributed_on", { ascending: false })
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return ((data ?? []) as GoalContribution[]).map((c) => ({ ...c, amount: num(c.amount) }));
+    },
+  });
+}
+
+export function useRecurring() {
+  return useQuery({
+    queryKey: planKeys.recurring,
+    queryFn: async (): Promise<RecurringPayment[]> => {
+      const { data, error } = await createClient().from("recurring_payments").select("*").order("next_due_on");
+      if (error) throw error;
+      return ((data ?? []) as RecurringPayment[]).map((r) => ({ ...r, amount: num(r.amount) }));
+    },
+  });
+}
+
+export function useDebts() {
+  return useQuery({
+    queryKey: planKeys.debts,
+    queryFn: async (): Promise<Debt[]> => {
+      const { data, error } = await createClient().from("debts").select("*").order("created_at");
+      if (error) throw error;
+      return ((data ?? []) as Debt[]).map((d) => ({
+        ...d,
+        principal: num(d.principal),
+        remaining: num(d.remaining),
+        interest_rate: num(d.interest_rate),
+        min_payment: num(d.min_payment),
+      }));
+    },
+  });
+}
+
+export function useDebtPayments(debtId: string | null) {
+  return useQuery({
+    queryKey: [...planKeys.debtPayments, debtId],
+    enabled: debtId !== null,
+    queryFn: async (): Promise<DebtPayment[]> => {
+      const { data, error } = await createClient()
+        .from("debt_payments")
+        .select("*")
+        .eq("debt_id", debtId ?? "")
+        .order("paid_on", { ascending: false })
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return ((data ?? []) as DebtPayment[]).map((p) => ({ ...p, amount: num(p.amount) }));
     },
   });
 }

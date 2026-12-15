@@ -8,6 +8,7 @@ import { useState } from "react";
 import { signOutAction } from "@/app/(auth)/actions";
 import { Logo } from "@/components/brand/logo";
 import { NAV_ITEMS } from "@/components/layout/nav";
+import { RecurringSync } from "@/components/layout/recurring-sync";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,7 @@ export function AppShell({ user, children }: AppShellProps) {
 
   return (
     <div className="min-h-dvh">
+      <RecurringSync />
       <a
         href="#contenido"
         className="sr-only rounded-xl bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"

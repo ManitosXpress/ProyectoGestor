@@ -1,9 +1,8 @@
-import { Repeat } from "lucide-react";
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/glass/coming-soon";
+import { RecurringView } from "@/components/features/recurring/recurring-view";
 
 export const metadata: Metadata = { title: "Pagos recurrentes" };
 
-export default function Page() {
-  return <ComingSoon title="Pagos recurrentes" description="Suscripciones y pagos periódicos con recordatorios." phase="Fase 5" icon={Repeat} />;
+export default function RecurringPage() {
+  return <RecurringView />;
 }

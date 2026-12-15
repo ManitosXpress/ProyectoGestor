@@ -68,3 +68,86 @@ export interface Transaction {
   recurring_payment_id: string | null;
   created_at: string;
 }
+
+export type RecurringFrequency = "weekly" | "monthly" | "yearly";
+export type DebtDirection = "owe" | "owed";
+export type DebtStatus = "active" | "paid" | "cancelled";
+export type GoalStatus = "active" | "completed" | "paused";
+export type BudgetBucket = "needs" | "wants" | "savings";
+
+export interface Budget {
+  id: string;
+  category_id: string;
+  month: string;
+  amount: number;
+  bucket: BudgetBucket | null;
+  rollover: boolean;
+}
+
+export interface Goal {
+  id: string;
+  name: string;
+  target_amount: number;
+  current_amount: number;
+  currency: string;
+  deadline: string | null;
+  icon: string;
+  color: string;
+  status: GoalStatus;
+  note: string | null;
+}
+
+export interface GoalContribution {
+  id: string;
+  goal_id: string;
+  amount: number;
+  contributed_on: string;
+  note: string | null;
+}
+
+export interface RecurringPayment {
+  id: string;
+  name: string;
+  type: "income" | "expense";
+  amount: number;
+  account_id: string;
+  category_id: string | null;
+  subcategory_id: string | null;
+  frequency: RecurringFrequency;
+  interval_count: number;
+  start_on: string;
+  end_on: string | null;
+  next_due_on: string;
+  occurrences_generated: number;
+  auto_create: boolean;
+  remind_days_before: number;
+  is_subscription: boolean;
+  is_active: boolean;
+  note: string | null;
+}
+
+export interface Debt {
+  id: string;
+  direction: DebtDirection;
+  counterparty: string;
+  description: string | null;
+  principal: number;
+  remaining: number;
+  currency: string;
+  interest_rate: number;
+  min_payment: number;
+  started_on: string;
+  due_on: string | null;
+  status: DebtStatus;
+  note: string | null;
+}
+
+export interface DebtPayment {
+  id: string;
+  debt_id: string;
+  amount: number;
+  paid_on: string;
+  note: string | null;
+  account_id: string | null;
+  transaction_id: string | null;
+}

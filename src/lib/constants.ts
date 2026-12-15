@@ -32,3 +32,12 @@ export const TRANSACTION_TYPE_LABELS: Record<(typeof TRANSACTION_TYPES)[number],
   income: "Ingreso",
   transfer: "Transferencia",
 };
+
+export const BUCKET_LABELS = { needs: "Necesidades", wants: "Deseos", savings: "Ahorro" } as const;
+
+export const FREQUENCY_LABELS = { weekly: "Semanal", monthly: "Mensual", yearly: "Anual" } as const;
+export const FREQUENCY_UNITS = {
+  weekly: ["semana", "semanas"],
+  monthly: ["mes", "meses"],
+  yearly: ["año", "años"],
+} as const;

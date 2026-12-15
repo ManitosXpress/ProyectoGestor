@@ -2,8 +2,8 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 
-/** Rutas accesibles sin sesión. */
-const PUBLIC_PATHS = ["/login", "/registro", "/recuperar", "/auth"];
+/** Rutas accesibles sin sesión. /api/cron se autentica solo con CRON_SECRET (no hay sesión de usuario). */
+const PUBLIC_PATHS = ["/login", "/registro", "/recuperar", "/auth", "/api/cron"];
 /** Rutas que no tienen sentido con sesión iniciada. */
 const GUEST_ONLY_PATHS = ["/login", "/registro", "/recuperar"];
 

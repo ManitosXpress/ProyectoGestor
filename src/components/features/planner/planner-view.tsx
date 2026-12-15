@@ -1,12 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
-import { AffordTab } from "@/components/features/planner/afford-tab";
 import { CalendarTab } from "@/components/features/planner/calendar-tab";
-import { CashFlowTab } from "@/components/features/planner/cashflow-tab";
 import { usePlannerData } from "@/components/features/planner/use-planner-data";
 import { Reveal } from "@/components/glass/reveal";
 import { Segmented } from "@/components/ui/segmented";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const CashFlowTab = dynamic(() => import("@/components/features/planner/cashflow-tab").then((m) => m.CashFlowTab), { ssr: false, loading: () => <Skeleton className="h-80 rounded-3xl" /> });
+const AffordTab = dynamic(() => import("@/components/features/planner/afford-tab").then((m) => m.AffordTab), { ssr: false, loading: () => <Skeleton className="h-80 rounded-3xl" /> });
 
 type Tab = "calendar" | "cashflow" | "afford";
 

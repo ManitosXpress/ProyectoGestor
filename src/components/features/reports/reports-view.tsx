@@ -2,10 +2,10 @@
 
 import { format, parseISO } from "date-fns";
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, PiggyBank, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { ChartCard } from "@/components/features/dashboard/chart-parts";
-import { SpendingDonut, type DonutSlice } from "@/components/features/dashboard/spending-donut";
-import { IncomeExpenseBars } from "@/components/features/dashboard/trend-charts";
+import type { DonutSlice } from "@/components/features/dashboard/spending-donut";
 import { ExportExcelButton } from "@/components/features/export/export-excel-button";
 import { TransactionRow } from "@/components/features/transactions/transactions-view";
 import { Reveal } from "@/components/glass/reveal";
@@ -28,6 +28,9 @@ import {
   type PeriodKind,
 } from "@/lib/periods";
 import { cn } from "@/lib/utils";
+
+const SpendingDonut = dynamic(() => import("@/components/features/dashboard/spending-donut").then((m) => m.SpendingDonut), { ssr: false, loading: () => <Skeleton className="h-80 rounded-3xl" /> });
+const IncomeExpenseBars = dynamic(() => import("@/components/features/dashboard/trend-charts").then((m) => m.IncomeExpenseBars), { ssr: false, loading: () => <Skeleton className="h-80 rounded-3xl" /> });
 
 const OTHER_COLOR = "#94a3b8";
 const KIND_LABELS: Record<PeriodKind, string> = { month: "Mes", quarter: "Trimestre", year: "Año", custom: "Personalizado" };

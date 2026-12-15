@@ -3,12 +3,13 @@
 import { endOfMonth, format, getDaysInMonth, startOfMonth, subMonths } from "date-fns";
 import { es } from "date-fns/locale";
 import { ArrowDownRight, ArrowUpRight, PiggyBank, Plus, TrendingDown, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ChartCard } from "@/components/features/dashboard/chart-parts";
 import { InsightsCard } from "@/components/features/dashboard/insights-card";
-import { SpendingDonut, type DonutSlice } from "@/components/features/dashboard/spending-donut";
-import { BalanceTrend, IncomeExpenseBars, type MonthPoint } from "@/components/features/dashboard/trend-charts";
+import type { DonutSlice } from "@/components/features/dashboard/spending-donut";
+import type { MonthPoint } from "@/components/features/dashboard/trend-charts";
 import { TransactionRow } from "@/components/features/transactions/transactions-view";
 import { Reveal } from "@/components/glass/reveal";
 import { buttonVariants } from "@/components/ui/button";
@@ -26,6 +27,11 @@ import { convert } from "@/lib/currency";
 import { formatCurrency } from "@/lib/format";
 import { buildInsights } from "@/lib/insights";
 import { cn } from "@/lib/utils";
+
+// Recharts pesa ~100 kB: se carga bajo demanda y no bloquea el primer render.
+const SpendingDonut = dynamic(() => import("@/components/features/dashboard/spending-donut").then((m) => m.SpendingDonut), { ssr: false, loading: () => <Skeleton className="h-80 rounded-3xl" /> });
+const BalanceTrend = dynamic(() => import("@/components/features/dashboard/trend-charts").then((m) => m.BalanceTrend), { ssr: false, loading: () => <Skeleton className="h-80 rounded-3xl" /> });
+const IncomeExpenseBars = dynamic(() => import("@/components/features/dashboard/trend-charts").then((m) => m.IncomeExpenseBars), { ssr: false, loading: () => <Skeleton className="h-80 rounded-3xl" /> });
 
 const MAX_SLICES = 6;
 const OTHER_COLOR = "#94a3b8";

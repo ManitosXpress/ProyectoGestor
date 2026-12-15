@@ -9,6 +9,7 @@ import { signOutAction } from "@/app/(auth)/actions";
 import { Logo } from "@/components/brand/logo";
 import { NAV_ITEMS } from "@/components/layout/nav";
 import { RecurringSync } from "@/components/layout/recurring-sync";
+import { ThemeSync } from "@/components/layout/theme-sync";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +35,7 @@ export function AppShell({ user, children }: AppShellProps) {
   return (
     <div className="min-h-dvh">
       <RecurringSync />
+      <ThemeSync />
       <a
         href="#contenido"
         className="sr-only rounded-xl bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"
@@ -92,7 +94,7 @@ export function AppShell({ user, children }: AppShellProps) {
       </aside>
 
       {/* Cabecera móvil */}
-      <header className="glass sticky top-3 z-30 mx-3 mt-3 flex items-center justify-between px-4 py-2 md:hidden">
+      <header className="glass sticky top-[calc(0.75rem+env(safe-area-inset-top))] z-30 mx-3 mt-[calc(0.75rem+env(safe-area-inset-top))] flex items-center justify-between px-4 py-2 md:hidden">
         <Logo />
         <ThemeToggle />
       </header>
@@ -103,7 +105,7 @@ export function AppShell({ user, children }: AppShellProps) {
 
       {/* Botón flotante: transacción rápida */}
       <motion.div
-        className="fixed bottom-24 right-4 z-40 md:bottom-8 md:right-8"
+        className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-40 md:bottom-8 md:right-8"
         initial={{ scale: 0, rotate: -90 }}
         animate={{ scale: 1, rotate: 0 }}
         whileHover={{ scale: 1.08 }}
@@ -124,7 +126,7 @@ export function AppShell({ user, children }: AppShellProps) {
         {moreOpen && (
           <motion.div
             id="menu-mas"
-            className="glass-strong fixed inset-x-3 bottom-24 z-40 grid grid-cols-2 gap-1 p-3 md:hidden"
+            className="glass-strong fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-2 gap-1 p-3 md:hidden"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
@@ -153,7 +155,7 @@ export function AppShell({ user, children }: AppShellProps) {
       </AnimatePresence>
 
       {/* Barra inferior móvil */}
-      <nav aria-label="Principal" className="glass-strong fixed inset-x-3 bottom-3 z-30 flex justify-around p-1.5 md:hidden">
+      <nav aria-label="Principal" className="glass-strong fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 flex justify-around p-1.5 md:hidden">
         {primary.map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (

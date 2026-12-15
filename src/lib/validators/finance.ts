@@ -153,3 +153,12 @@ export const debtPaymentSchema = z.object({
   accountId: uuid.nullable(),
 });
 export type DebtPaymentInput = z.infer<typeof debtPaymentSchema>;
+
+// ---------- Configuración ---------------------------------------------
+export const profileSchema = z.object({
+  fullName: z.string().trim().min(1, "Ingresa tu nombre").max(80, "Máximo 80 caracteres"),
+  baseCurrency: currency,
+  theme: z.enum(["light", "dark", "system"]),
+  weekStartsOn: z.union([z.literal(0), z.literal(1)]),
+});
+export type ProfileInput = z.infer<typeof profileSchema>;

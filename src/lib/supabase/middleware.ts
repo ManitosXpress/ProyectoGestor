@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 
 /** Rutas accesibles sin sesión. /api/cron se autentica solo con CRON_SECRET (no hay sesión de usuario). */
-const PUBLIC_PATHS = ["/login", "/registro", "/recuperar", "/auth", "/api/cron"];
+const PUBLIC_PATHS = ["/login", "/registro", "/recuperar", "/auth", "/api/cron", "/offline"];
 /** Rutas que no tienen sentido con sesión iniciada. */
 const GUEST_ONLY_PATHS = ["/login", "/registro", "/recuperar"];
 

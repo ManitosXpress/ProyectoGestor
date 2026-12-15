@@ -1,35 +1,43 @@
-# FinFlow · Arquitectura (Fase 1)
+# FinFlow · Arquitectura
 
 ## 1. Estructura de carpetas
 
 ```
 proyectoGestor/
 ├─ supabase/
-│  ├─ migrations/                 # SQL versionado (orden numérico)
-│  │  ├─ ..0001_types_and_tables.sql      tipos, tablas, FKs compuestas, índices
-│  │  ├─ ..0002_functions_and_triggers.sql saldos, conversión de moneda, recurrentes, alta de usuario
-│  │  ├─ ..0003_rls_and_privileges.sql     RLS + privilegios por columna
-│  │  └─ ..0004_storage_receipts.sql       bucket privado "receipts" + políticas
-│  ├─ schema_all_in_one.sql       # las 4 migraciones concatenadas (para pegar en el SQL Editor)
-│  └─ seed.sql                    # datos de demo (opcional)
+│  ├─ migrations/                       # SQL versionado (orden numérico)
+│  │  ├─ ..0001_types_and_tables.sql        tipos, tablas, FKs compuestas, índices
+│  │  ├─ ..0002_functions_and_triggers.sql  saldos, conversión de moneda, recurrentes, alta de usuario
+│  │  ├─ ..0003_rls_and_privileges.sql      RLS + privilegios por columna
+│  │  ├─ ..0004_storage_receipts.sql        bucket privado "receipts" + políticas
+│  │  ├─ ..0005_dashboard_functions.sql     monthly_summary, category_spending
+│  │  └─ ..0006_period_series.sql           period_series (reportes y proyección)
+│  ├─ schema_all_in_one.sql             # las 6 migraciones concatenadas (SQL Editor)
+│  └─ seed.sql                          # datos de demo
 ├─ src/
-│  ├─ app/                        # App Router (rutas, layouts, route handlers)
-│  │  ├─ (auth)/                  #   [Fase 2] login, registro, recuperar contraseña
-│  │  ├─ (app)/                   #   [Fase 2+] dashboard, transacciones, cuentas… (protegido)
-│  │  └─ api/                     #   [Fase 5/7] cron de recurrentes, exportar Excel
+│  ├─ app/
+│  │  ├─ (auth)/                        login, registro, recuperar, restablecer + server actions
+│  │  ├─ (app)/                         área protegida: dashboard, transacciones (+importar), cuentas,
+│  │  │                                 categorias, presupuestos, metas, recurrentes, deudas,
+│  │  │                                 planificador, reportes, configuracion (cada una con actions.ts)
+│  │  ├─ api/                           cron/recurring · export/excel · import/parse
+│  │  ├─ auth/callback/                 intercambio de código (correo, recuperación, Google)
+│  │  ├─ manifest.ts · offline/ · error.tsx · not-found.tsx
 │  ├─ components/
-│  │  ├─ ui/                      #   primitivas shadcn/ui
-│  │  ├─ glass/                   #   fondo animado, tarjetas glass, orbes
-│  │  └─ features/                #   componentes por dominio (transactions, budgets…)
+│  │  ├─ ui/                            primitivas (button, input, dialog, select, progress…)
+│  │  ├─ features/<módulo>/             vistas y diálogos por dominio
+│  │  ├─ layout/ · glass/ · pwa/        shell, fondo animado, instalación PWA
 │  ├─ lib/
-│  │  ├─ supabase/                #   client.ts (navegador) · server.ts (SSR) · admin.ts (service_role, server-only)
-│  │  ├─ env.ts / env.server.ts   #   variables validadas con Zod (públicas / secretas)
-│  │  ├─ constants.ts · utils.ts
-│  │  └─ validators/              #   esquemas Zod compartidos cliente+servidor
-│  ├─ hooks/                      #   hooks de TanStack Query
-│  └─ types/database.ts           #   tipos generados (`npm run db:types`)
-├─ docs/ARCHITECTURE.md
-├─ .env.example · components.json · next.config.ts · tailwind.config.ts
+│  │  ├─ supabase/                      client · server · admin (service_role, server-only) · middleware
+│  │  ├─ excel/                         generador .xlsx, gráficos PNG, lectura de datos
+│  │  ├─ import/                        mapeo de columnas y lectura CSV/XLSX
+│  │  ├─ validators/                    esquemas Zod compartidos cliente+servidor
+│  │  ├─ planner.ts · insights.ts · debt-plan.ts · goals.ts · recurring.ts · periods.ts …  (lógica pura, con tests)
+│  ├─ hooks/                            consultas TanStack Query y `useRunAction`
+│  └─ types/db.ts                       tipos de filas (sustituibles por `npm run db:types`)
+├─ public/                              sw.js e iconos de la PWA
+├─ docs/                                ARCHITECTURE.md · DEPLOY.md
+└─ .env.example · vercel.json · next.config.ts · tailwind.config.ts · vitest.config.ts
 ```
 
 ## 2. Decisiones clave
@@ -70,13 +78,24 @@ erDiagram
 
 - RLS activado en las 11 tablas; `anon` sin acceso a `public`.
 - Triggers/funciones internas son `SECURITY DEFINER` con `search_path = ''` y sin `EXECUTE` para clientes.
-- RPCs expuestas (solo `authenticated`): `generate_recurring_transactions`, `recalculate_base_amounts`, `restore_default_categories`, `delete_my_data`.
+- RPCs expuestas (solo `authenticated`): `generate_recurring_transactions`, `recalculate_base_amounts`, `restore_default_categories`, `delete_my_data`, `monthly_summary`, `category_spending`, `period_series`.
 - Storage: políticas por carpeta `uid`.
 - Headers de seguridad en `next.config.ts`; validación de env con Zod.
+- Service worker sin caché de datos autenticados; `/api/*` responde 401 (no redirige) sin sesión; `/api/cron` se autentica con `CRON_SECRET`.
 
-## 5. Hoja de ruta
+## 5. Estado del proyecto
 
-1. **Fase 1** · arquitectura, esquema, configuración ← *esta*
-2. Auth + layout glassmorphism · 3. Cuentas/categorías/transacciones · 4. Dashboard
-5. Presupuestos, metas, recurrentes, deudas · 6. Planificador y reportes
-7. Excel (exportar/importar) · 8. PWA, pulido, Vercel
+| Fase | Contenido | Estado |
+|---|---|---|
+| 1 | Arquitectura, esquema SQL, configuración | ✅ |
+| 2 | Autenticación y layout glassmorphism | ✅ |
+| 3 | Cuentas, categorías y transacciones | ✅ |
+| 4 | Dashboard y gráficos | ✅ |
+| 5 | Presupuestos, metas, recurrentes y deudas | ✅ |
+| 6 | Planificador y reportes | ✅ |
+| 7 | Exportar/importar Excel | ✅ |
+| 8 | PWA, configuración, pulido y despliegue | ✅ |
+| — | Cuentas compartidas (opcional #17) | ⏳ Pendiente de diseño |
+
+### Evolución: cuentas compartidas
+Requiere `workspaces` + `workspace_members (role)`, sustituir `user_id` por `workspace_id` en cada tabla y reescribir las políticas RLS como «el usuario es miembro del workspace (con rol suficiente)». Los triggers y funciones RPC deben recibir el workspace activo. Es un cambio transversal: conviene hacerlo como migración dedicada y con pruebas de RLS.

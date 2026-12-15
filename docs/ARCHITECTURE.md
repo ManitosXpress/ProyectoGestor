@@ -11,8 +11,9 @@ proyectoGestor/
 │  │  ├─ ..0003_rls_and_privileges.sql      RLS + privilegios por columna
 │  │  ├─ ..0004_storage_receipts.sql        bucket privado "receipts" + políticas
 │  │  ├─ ..0005_dashboard_functions.sql     monthly_summary, category_spending
-│  │  └─ ..0006_period_series.sql           period_series (reportes y proyección)
-│  ├─ schema_all_in_one.sql             # las 6 migraciones concatenadas (SQL Editor)
+│  │  ├─ ..0006_period_series.sql           period_series (reportes y proyección)
+│  │  └─ ..0007_explicit_grants.sql         GRANTs explícitos (proyectos nuevos de Supabase no los dan)
+│  ├─ schema_all_in_one.sql             # las 7 migraciones concatenadas (SQL Editor)
 │  └─ seed.sql                          # datos de demo
 ├─ src/
 │  ├─ app/

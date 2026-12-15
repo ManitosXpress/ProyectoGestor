@@ -72,7 +72,7 @@ Requisitos: **Node 20.9+** y un proyecto de [Supabase](https://supabase.com).
 ## Estructura
 
 ```
-supabase/            migraciones SQL (1–6), esquema todo-en-uno y seed de demo
+supabase/            migraciones SQL (1–7), esquema todo-en-uno y seed de demo
 src/app/             rutas: (auth) · (app) protegidas · api/ (cron, export, import)
 src/components/      ui/ (primitivas) · features/ por módulo · layout/ · glass/ · pwa/
 src/lib/             lógica pura (planner, insights, debt-plan, import, excel), validadores Zod, Supabase

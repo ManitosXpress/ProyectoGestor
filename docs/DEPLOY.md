@@ -13,7 +13,7 @@ Tiempo estimado: 20–30 minutos. Orden recomendado: **Supabase → GitHub → V
 ### 1.2 Crear el esquema
 1. **SQL Editor → New query**.
 2. Pega **todo** el contenido de [`supabase/schema_all_in_one.sql`](../supabase/schema_all_in_one.sql) y pulsa **Run**.
-   - Incluye las 6 migraciones: tablas, funciones, triggers, RLS, bucket `receipts` y funciones de reportes.
+   - Incluye las 7 migraciones: tablas, funciones, triggers, RLS, bucket `receipts`, funciones de reportes y privilegios explícitos.
    - Si ya ejecutaste migraciones por separado, ejecuta solo las nuevas (`supabase/migrations/…`) en orden numérico.
 3. Verifica en **Table Editor** que las 11 tablas muestran el candado de **RLS enabled**, y en **Storage** que existe el bucket `receipts` como **Private**.
 
@@ -122,6 +122,7 @@ curl.exe -H "Authorization: Bearer TU_CRON_SECRET" https://TU-APP.vercel.app/api
 |---|---|
 | Error de `NEXT_PUBLIC_SUPABASE_URL` al iniciar | Falta la variable o tiene `/` o espacios; recuerda **Redeploy** tras cambiarla |
 | «No encontramos tu perfil» en el resumen | El trigger de alta no se creó: vuelve a ejecutar el SQL completo y regístrate con un usuario nuevo |
+| «permission denied for table …» (42501) al cargar o guardar | Faltan los privilegios de la migración 7 (`explicit_grants`): ejecútala en el SQL Editor |
 | Los gráficos fallan / «function … does not exist» | Falta ejecutar las migraciones 5 y 6 (`dashboard_functions`, `period_series`) |
 | Correos de confirmación no llegan | Límite del SMTP integrado; configura SMTP propio |
 | Google: `redirect_uri_mismatch` | La URI de redirección en Google no es exactamente `https://<ref>.supabase.co/auth/v1/callback` |

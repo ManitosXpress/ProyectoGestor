@@ -131,3 +131,63 @@ export function useTransactions(filters: TransactionFilters, page: number) {
     },
   });
 }
+
+// ---------- Dashboard (agregaciones en SQL; en moneda base) ------------
+// Las claves empiezan por "transactions" para que cualquier mutación las invalide.
+export interface MonthlyTotals {
+  month: string; // yyyy-MM-01
+  income: number;
+  expense: number;
+}
+
+export function useMonthlySummary(from: string, to: string) {
+  return useQuery({
+    queryKey: [...queryKeys.transactions, "summary", from, to],
+    queryFn: async (): Promise<MonthlyTotals[]> => {
+      const { data, error } = await createClient().rpc("monthly_summary", { p_from: from, p_to: to });
+      if (error) throw error;
+      return ((data ?? []) as MonthlyTotals[]).map((r) => ({
+        month: r.month,
+        income: Number(r.income),
+        expense: Number(r.expense),
+      }));
+    },
+  });
+}
+
+export interface CategoryTotal {
+  category_id: string | null;
+  total: number;
+}
+
+export function useCategorySpending(from: string, to: string, kind: "income" | "expense") {
+  return useQuery({
+    queryKey: [...queryKeys.transactions, "category-spending", from, to, kind],
+    queryFn: async (): Promise<CategoryTotal[]> => {
+      const { data, error } = await createClient().rpc("category_spending", { p_from: from, p_to: to, p_kind: kind });
+      if (error) throw error;
+      return ((data ?? []) as CategoryTotal[]).map((r) => ({ category_id: r.category_id, total: Number(r.total) }));
+    },
+  });
+}
+
+export function useRecentTransactions(limit = 6) {
+  return useQuery({
+    queryKey: [...queryKeys.transactions, "recent", limit],
+    queryFn: async (): Promise<Transaction[]> => {
+      const { data, error } = await createClient()
+        .from("transactions")
+        .select("*")
+        .order("occurred_on", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (error) throw error;
+      return ((data ?? []) as Transaction[]).map((t) => ({
+        ...t,
+        amount: Number(t.amount),
+        to_amount: t.to_amount === null ? null : Number(t.to_amount),
+        amount_base: Number(t.amount_base),
+      }));
+    },
+  });
+}

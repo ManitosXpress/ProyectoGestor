@@ -253,16 +253,18 @@ export function TransactionsView() {
   );
 }
 
-function TransactionRow({
+export function TransactionRow({
   t,
   accounts,
   categories,
   onDelete,
+  readOnly = false,
 }: {
   t: Transaction;
   accounts: Account[];
   categories: Category[];
-  onDelete: () => void;
+  onDelete?: () => void;
+  readOnly?: boolean;
 }) {
   const account = accounts.find((a) => a.id === t.account_id);
   const toAccount = accounts.find((a) => a.id === t.to_account_id);
@@ -305,6 +307,7 @@ function TransactionRow({
           <p className="text-xs text-muted-foreground">→ {formatCurrency(t.to_amount, toAccount.currency)}</p>
         )}
       </div>
+      {!readOnly && (
       <div className="flex shrink-0">
         <Link
           href={`/transacciones/${t.id}`}
@@ -322,6 +325,7 @@ function TransactionRow({
           <Trash2 className="h-4 w-4" aria-hidden />
         </button>
       </div>
+      )}
     </li>
   );
 }

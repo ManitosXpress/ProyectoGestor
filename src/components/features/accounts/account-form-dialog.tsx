@@ -78,11 +78,16 @@ function AccountForm({ account, baseCurrency, onDone }: { account: Account | nul
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
     startTransition(async () => {
-      const result = account ? await updateAccountAction(account.id, values) : await createAccountAction(values);
-      if (result.error) return setFormError(result.error);
-      toast.success(result.message ?? "Guardado");
-      await queryClient.invalidateQueries({ queryKey: queryKeys.accounts });
-      onDone();
+      try {
+        const result = account ? await updateAccountAction(account.id, values) : await createAccountAction(values);
+        if (result.error) return setFormError(result.error);
+        toast.success(result.message ?? "Guardado");
+        await queryClient.invalidateQueries({ queryKey: queryKeys.accounts });
+        onDone();
+      } catch (e) {
+        console.error(e);
+        setFormError("Ocurrió un error inesperado al guardar. Inténtalo de nuevo.");
+      }
     });
   });
 

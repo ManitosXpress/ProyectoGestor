@@ -18,7 +18,13 @@ export function useRunAction(invalidate: QueryKey[]) {
 
   const run = (action: () => Promise<ActionResult>, options: RunOptions = {}) => {
     startTransition(async () => {
-      const result = await action();
+      let result: ActionResult;
+      try {
+        result = await action();
+      } catch (e) {
+        console.error(e);
+        result = { error: "Ocurrió un error inesperado. Inténtalo de nuevo." };
+      }
       if (result.error) {
         if (options.onError) options.onError(result.error);
         else toast.error(result.error);

@@ -113,6 +113,13 @@ export function AccountsView() {
         </section>
       </Reveal>
 
+      {accounts.isError && (
+        <section role="alert" className="glass border-expense/40 p-4 text-sm text-expense">
+          No se pudieron cargar tus cuentas: {accounts.error instanceof Error ? accounts.error.message : "error desconocido"}. Si el mensaje habla de permisos,
+          revisa que ejecutaste el SQL completo en Supabase.
+        </section>
+      )}
+
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((i) => (

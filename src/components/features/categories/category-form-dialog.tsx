@@ -55,11 +55,16 @@ function CategoryForm({ state, onDone }: { state: CategoryDialogState; onDone: (
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
     startTransition(async () => {
-      const result = category ? await updateCategoryAction(category.id, values) : await createCategoryAction(values);
-      if (result.error) return setFormError(result.error);
-      toast.success(result.message ?? "Guardado");
-      await queryClient.invalidateQueries({ queryKey: queryKeys.categories });
-      onDone();
+      try {
+        const result = category ? await updateCategoryAction(category.id, values) : await createCategoryAction(values);
+        if (result.error) return setFormError(result.error);
+        toast.success(result.message ?? "Guardado");
+        await queryClient.invalidateQueries({ queryKey: queryKeys.categories });
+        onDone();
+      } catch (e) {
+        console.error(e);
+        setFormError("Ocurrió un error inesperado al guardar. Inténtalo de nuevo.");
+      }
     });
   });
 

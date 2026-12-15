@@ -29,6 +29,7 @@ export function dbErrorMessage(error: PostgrestError, fallback = "No se pudo gua
     case "P0001":
       return error.message;
     default:
-      return fallback;
+      // Se añade el detalle técnico para poder diagnosticar (código y mensaje de Postgres/PostgREST).
+      return `${fallback} (${error.code ? `${error.code}: ` : ""}${error.message})`;
   }
 }

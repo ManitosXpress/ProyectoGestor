@@ -1,17 +1,13 @@
-"use client";
+import { cn } from "@/lib/utils";
 
-import { motion } from "framer-motion";
-
-/** Entrada suave (fade + slide). Respeta prefers-reduced-motion vía CSS global. */
+/**
+ * Entrada suave (fade + slide) con CSS puro: no añade JavaScript al cliente ni re-anima con JS en cada
+ * cambio de pestaña. Respeta prefers-reduced-motion (regla global en globals.css).
+ */
 export function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay, ease: "easeOut" }}
-    >
+    <div className={cn("animate-fade-up", className)} style={delay ? { animationDelay: `${delay}s` } : undefined}>
       {children}
-    </motion.div>
+    </div>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { Ellipsis, LogOut, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,6 +7,7 @@ import { useState } from "react";
 import { signOutAction } from "@/app/(auth)/actions";
 import { Logo } from "@/components/brand/logo";
 import { NAV_ITEMS } from "@/components/layout/nav";
+import { DataWarmup } from "@/components/layout/data-warmup";
 import { RecurringSync } from "@/components/layout/recurring-sync";
 import { ThemeSync } from "@/components/layout/theme-sync";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -36,6 +36,7 @@ export function AppShell({ user, children }: AppShellProps) {
     <div className="min-h-dvh">
       <RecurringSync />
       <ThemeSync />
+      <DataWarmup />
       <a
         href="#contenido"
         className="sr-only rounded-xl bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"
@@ -104,33 +105,22 @@ export function AppShell({ user, children }: AppShellProps) {
       </main>
 
       {/* Botón flotante: transacción rápida */}
-      <motion.div
-        className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-40 md:bottom-8 md:right-8"
-        initial={{ scale: 0, rotate: -90 }}
-        animate={{ scale: 1, rotate: 0 }}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.94 }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      >
+      <div className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-40 animate-pop md:bottom-8 md:right-8">
         <Link
           href="/transacciones/nueva"
           aria-label="Agregar transacción"
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 via-blue-600 to-teal-500 text-white shadow-xl shadow-violet-600/40"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 via-blue-600 to-teal-500 text-white shadow-xl shadow-violet-600/40 transition-transform hover:scale-110 active:scale-90"
         >
           <Plus className="h-7 w-7" aria-hidden />
         </Link>
-      </motion.div>
+      </div>
 
       {/* Menú "Más" móvil */}
-      <AnimatePresence>
-        {moreOpen && (
-          <motion.div
-            id="menu-mas"
-            className="glass-strong fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-2 gap-1 p-3 md:hidden"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-          >
+      {moreOpen && (
+        <div
+          id="menu-mas"
+          className="glass-strong fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-40 grid animate-fade-up grid-cols-2 gap-1 p-3 md:hidden"
+        >
             {secondary.map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
@@ -150,9 +140,8 @@ export function AppShell({ user, children }: AppShellProps) {
                 Cerrar sesión
               </button>
             </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
 
       {/* Barra inferior móvil */}
       <nav aria-label="Principal" className="glass-strong fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 flex justify-around p-1.5 md:hidden">

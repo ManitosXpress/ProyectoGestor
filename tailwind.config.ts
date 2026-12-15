@@ -35,6 +35,15 @@ const config: Config = {
           "0%, 100%": { transform: "translate3d(0,0,0) scale(1)" },
           "50%": { transform: "translate3d(40px,-30px,0) scale(1.1)" },
         },
+        "fade-up": {
+          from: { opacity: "0", transform: "translate3d(0,10px,0)" },
+          to: { opacity: "1", transform: "translate3d(0,0,0)" },
+        },
+        pop: {
+          "0%": { opacity: "0", transform: "scale(0.6)" },
+          "70%": { opacity: "1", transform: "scale(1.06)" },
+          "100%": { opacity: "1", transform: "scale(1)" },
+        },
         "gradient-shift": {
           "0%, 100%": { backgroundPosition: "0% 50%" },
           "50%": { backgroundPosition: "100% 50%" },
@@ -43,6 +52,8 @@ const config: Config = {
       animation: {
         "orb-float": "orb-float 18s ease-in-out infinite",
         "gradient-shift": "gradient-shift 20s ease infinite",
+        "fade-up": "fade-up 0.4s ease-out both",
+        pop: "pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both",
       },
     },
   },

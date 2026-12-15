@@ -25,10 +25,14 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     },
   });
 
-  // getUser() valida el token con Supabase (getSession() no es fiable en el servidor).
+  // Rendimiento: getSession() lee la cookie (y solo va a la red si hay que renovar el token). getUser() hacía
+  // una consulta a Supabase Auth en CADA navegación entre pestañas. Aquí solo se decide una redirección; la
+  // autorización real sigue siendo estricta: el layout y las acciones/APIs validan con getUser() y los datos
+  // los protege RLS, que verifica la firma del JWT en la base de datos.
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session !== null;
 
   const path = request.nextUrl.pathname;
   const redirectTo = (pathname: string, search = ""): NextResponse => {

@@ -25,6 +25,9 @@
     --income: 152 70% 28%;
     --expense: 4 76% 46%;
     --neutral: 238 70% 52%;
+    --orb-violet: 262 83% 58%;
+    --orb-blue: 217 91% 60%;
+    --orb-teal: 174 72% 50%;
   }
 
   .dark {
@@ -48,6 +51,9 @@
     --income: 152 65% 52%;
     --expense: 6 90% 68%;
     --neutral: 238 90% 76%;
+    --orb-violet: 262 80% 55%;
+    --orb-blue: 224 80% 52%;
+    --orb-teal: 174 70% 40%;
   }
 
   * {
@@ -68,6 +74,36 @@
   }
   .glass-strong {
     @apply rounded-3xl border border-white/30 bg-white/80 shadow-glass-lg backdrop-blur-glass dark:border-white/15 dark:bg-white/10;
+  }
+}
+
+/* Orbes del fondo: degradado radial (sin filter: blur, que es muy caro de pintar en móviles). */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, hsl(var(--orb) / 0.42), transparent);
+}
+.orb-violet { --orb: var(--orb-violet); }
+.orb-blue { --orb: var(--orb-blue); }
+.orb-teal { --orb: var(--orb-teal); }
+
+/*
+ * Móvil / pantallas táctiles: sin backdrop-filter en las tarjetas (cada fila de una lista lo repetía y el
+ * scroll iba a tirones). Se compensa con un fondo algo más opaco; visualmente casi idéntico.
+ */
+@media (max-width: 767px), (pointer: coarse) {
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: hsl(0 0% 100% / 0.74);
+    box-shadow: 0 4px 16px 0 rgb(31 38 135 / 0.1);
+  }
+  .dark .glass {
+    background-color: hsl(var(--card) / 0.72);
+  }
+  .glass-strong {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
   }
 }
 

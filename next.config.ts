@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
   experimental: {
     // Importación: lotes de hasta 3.000 filas viajan como JSON a las server actions.
     serverActions: { bodySizeLimit: "2mb" },
-    optimizePackageImports: ["lucide-react", "recharts", "date-fns", "framer-motion"],
+    optimizePackageImports: ["lucide-react", "recharts", "date-fns"],
   },
   async headers() {
     return [

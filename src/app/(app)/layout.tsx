@@ -4,12 +4,15 @@ import { createClient } from "@/lib/supabase/server";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // En paralelo: el perfil no depende del usuario (RLS devuelve solo la fila propia).
+  const [
+    {
+      data: { user },
+    },
+    { data },
+  ] = await Promise.all([supabase.auth.getUser(), supabase.from("profiles").select("full_name").maybeSingle()]);
   if (!user) redirect("/login");
 
-  const { data } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
   const profile = data as { full_name: string | null } | null;
   const email = user.email ?? "";
 

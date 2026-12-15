@@ -31,7 +31,7 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="glass-strong m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto p-0 text-foreground backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      className="glass-strong m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto p-0 text-foreground backdrop:bg-black/55"
     >
       {open && (
         <div className="p-6">

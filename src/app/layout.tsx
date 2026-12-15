@@ -14,6 +14,15 @@ export const metadata: Metadata = {
   applicationName: "FinFlow",
   appleWebApp: { capable: true, title: "FinFlow", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
+  // Vista previa al compartir el enlace (WhatsApp, Telegram, redes). La imagen sale de opengraph-image.png.
+  openGraph: {
+    type: "website",
+    siteName: "FinFlow",
+    title: "FinFlow · Finanzas personales",
+    description: "Controla tus cuentas, presupuestos, metas y deudas en un solo lugar. Gratis, en español y desde cualquier dispositivo.",
+    locale: "es_ES",
+  },
+  twitter: { card: "summary_large_image", title: "FinFlow · Finanzas personales", description: "Tus finanzas personales, claras y bajo control." },
   // App privada con datos personales: que ningún buscador la indexe.
   robots: { index: false, follow: false },
 };

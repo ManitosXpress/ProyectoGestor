@@ -19,6 +19,19 @@ import type {
 
 export const PAGE_SIZE = 20;
 
+interface SupabaseErrorLike {
+  message?: string;
+  code?: string;
+  details?: string | null;
+  hint?: string | null;
+}
+
+/** Los errores de PostgREST son objetos planos (no `Error`): se convierten para conservar el mensaje, código y pista. */
+function toError(e: SupabaseErrorLike): Error {
+  const extra = [e.code, e.details, e.hint].filter(Boolean).join(" · ");
+  return new Error(`${e.message ?? "Error de base de datos"}${extra ? ` (${extra})` : ""}`);
+}
+
 export const queryKeys = {
   profile: ["profile"] as const,
   accounts: ["accounts"] as const,
@@ -32,7 +45,7 @@ export function useProfile() {
     queryKey: queryKeys.profile,
     queryFn: async (): Promise<Profile | null> => {
       const { data, error } = await createClient().from("profiles").select("*").maybeSingle();
-      if (error) throw error;
+      if (error) throw toError(error);
       return data as Profile | null;
     },
   });
@@ -47,7 +60,7 @@ export function useAccounts() {
         .select("*")
         .order("sort_order")
         .order("created_at");
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as Account[]).map((a) => ({
         ...a,
         balance: Number(a.balance),
@@ -62,7 +75,7 @@ export function useCategories() {
     queryKey: queryKeys.categories,
     queryFn: async (): Promise<Category[]> => {
       const { data, error } = await createClient().from("categories").select("*").order("sort_order").order("name");
-      if (error) throw error;
+      if (error) throw toError(error);
       return (data ?? []) as Category[];
     },
   });
@@ -77,7 +90,7 @@ export function useRates() {
         .from("exchange_rates")
         .select("*")
         .order("effective_on", { ascending: false });
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as ExchangeRate[]).map((r) => ({ ...r, rate: Number(r.rate) }));
     },
   });
@@ -133,7 +146,7 @@ export function useTransactions(filters: TransactionFilters, page: number) {
       if (term) query = query.ilike("note", `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
 
       const { data, count, error } = await query;
-      if (error) throw error;
+      if (error) throw toError(error);
       const rows = ((data ?? []) as Transaction[]).map((t) => ({
         ...t,
         amount: Number(t.amount),
@@ -158,7 +171,7 @@ export function useMonthlySummary(from: string, to: string) {
     queryKey: [...queryKeys.transactions, "summary", from, to],
     queryFn: async (): Promise<MonthlyTotals[]> => {
       const { data, error } = await createClient().rpc("monthly_summary", { p_from: from, p_to: to });
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as MonthlyTotals[]).map((r) => ({
         month: r.month,
         income: Number(r.income),
@@ -178,7 +191,7 @@ export function useCategorySpending(from: string, to: string, kind: "income" | "
     queryKey: [...queryKeys.transactions, "category-spending", from, to, kind],
     queryFn: async (): Promise<CategoryTotal[]> => {
       const { data, error } = await createClient().rpc("category_spending", { p_from: from, p_to: to, p_kind: kind });
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as CategoryTotal[]).map((r) => ({ category_id: r.category_id, total: Number(r.total) }));
     },
   });
@@ -194,7 +207,7 @@ export function useRecentTransactions(limit = 6) {
         .order("occurred_on", { ascending: false })
         .order("created_at", { ascending: false })
         .limit(limit);
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as Transaction[]).map((t) => ({
         ...t,
         amount: Number(t.amount),
@@ -222,7 +235,7 @@ export function useBudgets(month: string) {
     queryKey: [...planKeys.budgets, month],
     queryFn: async (): Promise<Budget[]> => {
       const { data, error } = await createClient().from("budgets").select("*").eq("month", month);
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as Budget[]).map((b) => ({ ...b, amount: num(b.amount) }));
     },
   });
@@ -233,7 +246,7 @@ export function useGoals() {
     queryKey: planKeys.goals,
     queryFn: async (): Promise<Goal[]> => {
       const { data, error } = await createClient().from("goals").select("*").order("created_at");
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as Goal[]).map((g) => ({ ...g, target_amount: num(g.target_amount), current_amount: num(g.current_amount) }));
     },
   });
@@ -250,7 +263,7 @@ export function useGoalContributions(goalId: string | null) {
         .eq("goal_id", goalId ?? "")
         .order("contributed_on", { ascending: false })
         .order("created_at", { ascending: false });
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as GoalContribution[]).map((c) => ({ ...c, amount: num(c.amount) }));
     },
   });
@@ -261,7 +274,7 @@ export function useRecurring() {
     queryKey: planKeys.recurring,
     queryFn: async (): Promise<RecurringPayment[]> => {
       const { data, error } = await createClient().from("recurring_payments").select("*").order("next_due_on");
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as RecurringPayment[]).map((r) => ({ ...r, amount: num(r.amount) }));
     },
   });
@@ -272,7 +285,7 @@ export function useDebts() {
     queryKey: planKeys.debts,
     queryFn: async (): Promise<Debt[]> => {
       const { data, error } = await createClient().from("debts").select("*").order("created_at");
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as Debt[]).map((d) => ({
         ...d,
         principal: num(d.principal),
@@ -295,7 +308,7 @@ export function useDebtPayments(debtId: string | null) {
         .eq("debt_id", debtId ?? "")
         .order("paid_on", { ascending: false })
         .order("created_at", { ascending: false });
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as DebtPayment[]).map((p) => ({ ...p, amount: num(p.amount) }));
     },
   });
@@ -318,7 +331,7 @@ export function usePeriodSeries(from: string, to: string, bucket: "day" | "week"
         p_bucket: bucket,
         p_exclude_recurring: excludeRecurring,
       });
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as SeriesPoint[]).map((r) => ({ bucket: r.bucket, income: Number(r.income), expense: Number(r.expense) }));
     },
   });
@@ -346,7 +359,7 @@ export function useTransactionsRange(from: string, to: string) {
         .order("occurred_on")
         .order("created_at")
         .limit(1000);
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as Transaction[]).map(normalizeTx);
     },
   });
@@ -364,7 +377,7 @@ export function useTopExpenses(from: string, to: string, limit = 5) {
         .lte("occurred_on", to)
         .order("amount_base", { ascending: false })
         .limit(limit);
-      if (error) throw error;
+      if (error) throw toError(error);
       return ((data ?? []) as Transaction[]).map(normalizeTx);
     },
   });

@@ -1,0 +1,51 @@
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import { publicEnv } from "@/lib/env";
+
+/** Rutas accesibles sin sesión. */
+const PUBLIC_PATHS = ["/login", "/registro", "/recuperar", "/auth"];
+/** Rutas que no tienen sentido con sesión iniciada. */
+const GUEST_ONLY_PATHS = ["/login", "/registro", "/recuperar"];
+
+function matches(path: string, list: string[]): boolean {
+  return list.some((p) => path === p || path.startsWith(`${p}/`));
+}
+
+export async function updateSession(request: NextRequest): Promise<NextResponse> {
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(publicEnv.NEXT_PUBLIC_SUPABASE_URL, publicEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (cookiesToSet: { name: string; value: string; options: CookieOptions }[]) => {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
+    },
+  });
+
+  // getUser() valida el token con Supabase (getSession() no es fiable en el servidor).
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const path = request.nextUrl.pathname;
+  const redirectTo = (pathname: string, search = ""): NextResponse => {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname;
+    url.search = search;
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  };
+
+  if (!user && !matches(path, PUBLIC_PATHS)) {
+    const next = path === "/" ? "" : `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+    return redirectTo("/login", next);
+  }
+  if (user && matches(path, GUEST_ONLY_PATHS)) {
+    return redirectTo("/dashboard");
+  }
+  return response;
+}
